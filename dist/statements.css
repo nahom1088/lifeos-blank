@@ -1,0 +1,36 @@
+.bank-nav,.bank-file{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bank-zones,.bank-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bank-zones label{cursor:pointer;border:1px dashed var(--accent);border-radius:12px;padding:16px;display:grid;gap:7px;min-width:0;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.bank-zones label:hover,.bank-zones label.hover,.bank-zones label:focus-within{background:var(--selected)}
+.bank-zones strong{font-size:17px;color:var(--ink)}
+.bank-zones span,.bank-zones input,#statementCenter p{font-size:13px;line-height:1.5}
+.bank-zones input{min-width:0;padding:5px}
+.bank-file{padding:12px 0;border-bottom:1px solid var(--line)}
+.bank-file div{flex:1;min-width:140px;overflow-wrap:anywhere}
+#statementCenter small{display:block}
+.bank-metrics{grid-template-columns:repeat(3,1fr);margin-top:14px}
+.bank-metrics div{padding:12px;background:var(--selected);border-radius:10px;font-size:13px}
+.bank-metrics b{font-size:20px;display:block;margin-top:5px}
+.bank-review{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bank-review td{font-variant-numeric:tabular-nums;font-size:13px}
+.bank-review td:nth-child(2){min-width:185px;overflow-wrap:anywhere}
+.bank-review th{position:sticky;top:0;background:var(--surface);z-index:1}
+.bank-review select{max-width:155px;font-size:13px}
+.bank-review input[type=checkbox]{width:18px;height:18px;display:inline-block;accent-color:var(--accent)}
+#bankNotice,#lastReport summary{font-weight:600;color:var(--accent)}
+#lastReport summary{cursor:pointer;padding:10px 0}
+#statementCenter h2{margin:5px 0 14px}
+@media(max-width:610px){.bank-zones,.bank-metrics{grid-template-columns:1fr}.bank-zones label{padding:10px}.bank-metrics b{font-size:17px}}
+
+#imports,.pay-expand{margin:12px 0 16px;border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:14px 18px}
+#imports>summary,.pay-expand>summary{cursor:pointer;color:var(--accent);font-weight:650}
+#imports[open]>summary,.pay-expand[open]>summary{margin-bottom:12px}
+#weekly h2,#statementCenter h2{font-family:Georgia,serif;letter-spacing:-.025em;font-weight:500;font-size:23px}
+#weekly section,#statementCenter{border-radius:15px;padding:clamp(12px,2.2vw,22px)}
+#weekly .wk-top{background:linear-gradient(115deg,var(--selected),var(--surface))!important}
+#weekly .wk-stats>*{min-width:0;overflow-wrap:anywhere}
+#weekly .wk-stats{font-variant-numeric:tabular-nums}
+#weekly .wk-nav{gap:8px}
+#weekly .wk-nav button, .bank-nav button{font-size:14px}
+#weekly .wk-nav h2{margin:4px 0}
+@media(max-width:620px){main{padding:6px!important}.pay-expand,#imports{padding:12px}#weekly .wk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

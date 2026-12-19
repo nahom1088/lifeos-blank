@@ -1,0 +1,21 @@
+#weekly{padding-top:4px}
+#weekly h2{margin:3px 0 14px}
+.wk-nav,.wk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wk-line{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.wk-line span{flex:1;overflow-wrap:anywhere}
+.wk-line small,#limits small{display:block;margin-top:5px}
+.wk-stats{display:grid;grid-template-columns:1.45fr repeat(3,1fr);align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.wk-stats b,.wk-stats strong{display:block;font-size:clamp(17px,2.2vw,24px);margin-top:4px}
+.wk-stats strong{font-size:clamp(23px,3vw,34px)}
+.track{background:var(--line,#ddd);display:flex;height:10px;border-radius:9px;overflow:hidden;margin:18px 0 10px}
+.track i{flex:none;background:var(--accent,#34ab95)}
+.track i+i{background:#cb983d}
+#weekly .warn{color:#d07843!important;font-weight:650}
+#weekly form{gap:14px}
+#limits,#quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#weekly label{min-width:0;font-size:14px}
+#weekly button{font-weight:600;min-height:40px}
+#weekly button:hover{filter:brightness(.92)}
+#weekly button.primary{background:var(--accent,#71dfbf)!important;color:var(--bg,#122320)!important}
+#weekMessage{margin-top:6px}
+@media(max-width:720px){.wk-stats,#limits,#quick{grid-template-columns:repeat(2,minmax(0,1fr))}#weekly section{padding:14px}#weekly input,#weekly select{padding:9px 6px}#weekly .wk-line span{min-width:100%}}
