@@ -26,7 +26,7 @@ function refreshLedger(week){
 if(typeof window!=='undefined')window.addEventListener('storage',event=>{if(event.key==='lifeosFinance3'&&event.newValue)refreshLedger()});
 function bankClass(t,rules={}){
  const d=bankNorm(t.desc),k=merchantKey(t.desc),card=t.account==='Credit card',out=card?t.delta>0:t.delta<0;
- const payment=t.delta<0&&(/\b(credit card payment|card payment|payment to (?:crd|card|credit card|bank of america credit)|bank of america (?:credit card|card services)|bofa (?:credit card|card payment)|ba credit card|bank of america des online pmt)\b/.test(d)||(card&&/\b(payment|pymt|autopay|online pmt|autopay payment)\b/.test(d)));
+ const payment=t.delta<0&&(/\b(credit card payment|card payment|payment to (?:crd|card|credit card)|card services|online card payment)\b/.test(d)||(card&&/\b(payment|pymt|autopay|online pmt|autopay payment)\b/.test(d)));
  const transfer=/\b(transfer|xfer|zelle|wire transfer)\b/.test(d);
  const type=payment?'Card payment':transfer?'Transfer':out?'Expense':card||/\b(refund|return|reversal|purchase credit)\b/.test(d)?'Refund':'Income';
  const found=bankBrands.find(([re])=>re.test(d))?.[1],rule=rules['m:'+k];
@@ -51,14 +51,14 @@ function bankCSV(rows,account,flip=false){
  if(header<0)throw Error('No transaction headers. Use a transaction CSV with Date, Description and Amount.');
  const h=rows[header].map(bankNorm),find=(...keys)=>keys.map(k=>h.indexOf(k)).find(i=>i>=0)??-1;
  const date=find('posted date','posting date','post date','date','transaction date','trans date'),desc=find('description','payee','merchant','transaction description','name','memo'),amt=find('amount','transaction amount','amount usd'),debit=find('debit','withdrawals','withdrawal','debit amount'),credit=find('credit','deposits','deposit','credit amount');
- if(date<0||desc<0||(amt<0&&(debit<0||credit<0)))throw Error('Missing a date, description or amount column. Use the original BofA transaction export.');
+ if(date<0||desc<0||(amt<0&&(debit<0||credit<0)))throw Error('Missing a date, description or amount column. Use the original bank transaction export.');
  const tx=[];let missed=0;
  for(const r of rows.slice(header+1)){
   const d=bankDate(r[date]),name=r[desc]?.trim();
   if(/^(beginning|ending|opening|closing) balance/i.test(name||''))continue;
   let a=amt>=0?bankAmount(r[amt]):(Math.abs(bankAmount(r[credit]||0))-Math.abs(bankAmount(r[debit]||0)));
   if(!d||!name||!Number.isFinite(a)||!a){missed++;continue}
-  // BofA CSV activity normally represents purchases as negative on both accounts.
+  // Many CSV activity exports represent purchases as negative on both accounts.
   tx.push({account,date:d,desc:name,delta:a*(account==='Checking'?1:-1)*(flip?-1:1)})
  }
  return {tx,missed}

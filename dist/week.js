@@ -66,7 +66,7 @@ function weekRender(){
  return `<label>${flex[k]}<input type="number" name="${k}" min="0" step=".01" required value="${(r.limit/100).toFixed(2)}"><small class="${left<0?'warn':''}">${cash(Math.abs(left))} ${left<0?'over':'left'} · ${cash(r.spent)} spent</small></label>`}).join('')}
  <button class="primary">Save week</button></form>
  <p>Defaults use monthly amounts × 12 ÷ 52. Changes apply to this week only. Groceries also update this week’s Nutrition list. Unrecognized expense categories count toward miscellaneous.</p></section>
- <details class="pay-expand"><summary>Paycheck calendar & card payments · ${active.paid?'Payment recorded':'View plan'}</summary>${paycheckPanel(s,core,start)} ${s.activeCard?`<section><div class="wk-nav"><h2>Bank of America · Active card</h2><small>${active.paid?'Payment recorded':'Planned for '+esc(active.planned)}</small></div>
+ <details class="pay-expand"><summary>Paycheck calendar & card payments · ${active.paid?'Payment recorded':'View plan'}</summary>${paycheckPanel(s,core,start)} ${s.activeCard?`<section><div class="wk-nav"><h2>Active credit card</h2><small>${active.paid?'Payment recorded':'Planned for '+esc(active.planned)}</small></div>
  <div class="wk-stats"><div><small>Current balance</small><strong class="accent">${money(active.current)}</strong></div>
  <div><small>Statement</small><b>${money(active.statement)}</b></div><div><small>Credit limit</small><b>${money(active.limit)}</b></div><div><small>Available</small><b>${money(active.available)}</b></div></div>
  <p>${active.util} used · Snapshot through ${esc(s.activeCard.asOf)} plus later card activity. The 0% balance is tracked separately.</p>

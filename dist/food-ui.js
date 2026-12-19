@@ -84,7 +84,7 @@ function kitchenPanel(){
  h=`<div class="k-head"><p>${meals.length} meals · ${Math.round(tot.kcal/7)} kcal and ${Math.round(tot.protein/7)} g protein per day, estimated</p><button onclick="foodOpen('Shopping')">${stats.items.length} groceries</button></div>
  <div class="row"><button class="primary" id="shuffleFood">Generate new menu</button><button id="useFood">Use pantry first</button><button id="batchFood">Batch cooking</button><button onclick="optimiseMenu(activeWeek())">Find a budget menu</button>${p.undoMenu?.w===w?'<button id="undoFood">Undo shuffle</button>':''}</div>
  <details><summary>Cooking preferences & templates</summary><div class="row">${[['minutes','Prep time',[[0,'Any time'],[15,'15 min'],[30,'30 min'],[45,'45 min']]],['equipment','Equipment',['','No cook','Stovetop','Oven'].map(x=>[x,x||'Any equipment'])],['cuisine','Cuisine',['',...new Set(available.map(i=>recipes[i][1]))].map(x=>[x,x||'Any cuisine'])]].map(([key,title,opts])=>`<label>${title}<select data-filter="${key}">${foodSelect(opts,f[key])}</select></label>`).join('')}</div>
- <p>No pork or Ethiopian dishes. Milk appears only as an ingredient. Recipe times and nutrition are estimates. Budget menus reuse priced ingredients and may repeat meals. Locked meals stay in place.</p>
+ <p>Recipe times and nutrition are estimates. Budget menus reuse priced ingredients and may repeat meals. Locked meals stay in place.</p>
  <div class="row"><button id="makeTemplate">Save menu template</button>${Object.keys(k.templates).map(t=>`<button data-template="${esc(t)}">Use ${esc(t)}</button>`).join('')}</div></details>
  <p>Select a meal to change servings, repeat it or record what you ate. Locked and logged meals stay in place.</p>
  <div class="k-week">${mealDays.map((n,i)=>{

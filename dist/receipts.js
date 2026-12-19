@@ -4,7 +4,6 @@ const receiptAliases={chkn:'chicken breast',brst:'chicken breast',brccoli:'brocc
 function receiptGuess(label){
  const norm=receiptNormalize(label),known=kitchen().aliases['item '+norm];
  if(known&&foodNames.includes(known))return known;
- if(/\b(pork|bacon|ham|lard|swine)\b/.test(norm))return '';
  return [...foodNames,...Object.keys(receiptAliases)].sort((a,b)=>b.length-a.length).map(n=>[n,receiptNormalize(n)]).find(([,x])=>(' '+norm+' ').includes(' '+x+' '))?.[0]||''
 }
 function receiptAmount(label,n){
