@@ -1,5 +1,5 @@
 # LifeOS · Blank
-A clean private copy of the LifeOS Harmony workspace. The design and features are retained, while finances, transactions, budgets, goals, journal notes, meal selections, pantry records, receipts, statement history, fitness logs and Academy progress begin empty. `dist/initial-profile.js` creates empty browser-local records once and preserves later entries. Actual entries are browser-local on the Site origin; backups are user-controlled JSON exports, not cloud sync.
+A clean private copy of the LifeOS Harmony workspace. The design and features are retained, while finances, transactions, budgets, goals, journal notes, meal selections, pantry records, receipts, statement history, fitness logs and career-path entries begin empty. `dist/initial-profile.js` creates empty browser-local records once and preserves later entries. Actual entries are browser-local on the Site origin; backups are user-controlled JSON exports, not cloud sync.
 
 ## Daily planning
 The dated menu lives in the core planner. Kitchen records store locks, portions, food history, inventory, receipt details, price history and the most recently viewed week. The weekly food limit uses the finance ledger. No order or payment is made in this app.
@@ -11,7 +11,7 @@ The dated menu lives in the core planner. Kitchen records store locks, portions,
 
 ## Development
 - `dist/index.html`: main shell
-- `dist/app.js`: navigation, planner, logs, academy, dashboard, local state, notepad, focus feed and prompt companion
+- `dist/app.js`: navigation, planner, logs, career path, dashboard, local state, notepad, focus feed and prompt companion
 - `dist/harmony.css`: responsive styling
 - `dist/finance.html`, `dist/routine.html`: same-origin workspaces
 - `node tests/smoke.mjs`: syntax, privacy and helper smoke tests
