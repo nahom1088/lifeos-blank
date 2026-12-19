@@ -2,7 +2,7 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const read=n=>fs.readFileSync('dist/'+n,'utf8');
-const app=read('app.js'),code=app.slice(0,app.indexOf('s=normalizeCore(s);selectedLesson=')>=0?app.indexOf('s=normalizeCore(s);selectedLesson='):app.indexOf('s=normalizeCore(s);if(validDate('));
+const app=read('app.js'),code=app.slice(0,app.indexOf('s=normalizeCore(s);if(validDate('));
 const scripts=['card-plan','food','food-ui','market','receipts','review'].map(n=>read(n+'.js')).join('\n');
 const state=new Map(),context=vm.createContext({location:{hash:''},localStorage:{setItem:(k,v)=>state.set(k,v),getItem:k=>state.get(k)??null},document:{body:{appendChild(){}},createElement:()=>({}),getElementById:()=>({})},confirm:()=>true,assert,console});
 vm.runInContext(read('initial-profile.js'),context);

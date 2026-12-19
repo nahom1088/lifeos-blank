@@ -9,7 +9,7 @@ new vm.Script(app);new vm.Script(finance.split('<script>')[1].split('</script>')
 for(const f of ['app.js','harmony.css','finance.html','routine.html'])assert(fs.existsSync(new URL(f,root)));
 for(const v of ['harmonyPlus.reset','Owner-only HTML profile'])for(const [file,src] of [['app',app],['finance',finance],['routine',routine],['shell',shell]])assert(!src.includes(v),file+' contains an owner-profile marker');
 const between=(str,a,b)=>str.slice(str.indexOf(a),str.indexOf(b,str.indexOf(a)+a.length));
-const lib=between(app,'function addMinutes(t,n)','function sieCountdown()')+between(app,'function validDate(d)','let toastTimer')+between(app,'function videoId(value)','function focusRecommendation()')+between(finance,'function parse(text)','$(\'bankLabels\').innerHTML');
+const lib=between(app,'function addMinutes(t,n)','function goalCountdown()')+between(app,'function validDate(d)','let toastTimer')+between(app,'function videoId(value)','function focusRecommendation()')+between(finance,'function parse(text)','$(\'bankLabels\').innerHTML');
 const tx=vm.runInNewContext(lib+';({addMinutes,escapeTime,validDate,validTime,videoId,parse})',{URL,esc:String});
 assert.equal(tx.escapeTime('00:00'),'12:00 AM');assert.equal(tx.escapeTime('12:00'),'12:00 PM');assert.equal(tx.escapeTime('23:59'),'11:59 PM');assert.equal(tx.addMinutes('17:30',15),'17:45');
 assert.equal(tx.validDate('2027-02-28'),true);assert.equal(tx.validDate('2027-02-30'),false);assert.equal(tx.validDate('2028-02-29'),true);assert.equal(tx.validTime('24:00'),false);
@@ -20,19 +20,19 @@ console.log('PASS: JavaScript syntax, required assets, private seed audit, date/
 // Test the coach snapshot with synthetic data. No live user records are accessed.
 const coachSource=between(app,'const assistantModes=','function dashboardPanel(');
 const mockToday='2026-12-17', mockWeek='2026-12-14';
-const coachState={private:false,journal:'NEVER_SHARE_NOTEPAD',cards:[{name:'NEVER_SHARE_CARD'}],logs:[{note:'NEVER_SHARE_NOTE'}],prefs:{studyTarget:300},goals:[{name:'Pass test exam',target:'2027-04-02',done:false},{name:'Finished milestone',target:'2026-12-10',done:true}],focusLog:[{date:mockToday}],selectedLesson:1};
-const x={career:[true,false],daily:{[mockToday]:{study:45,workout:'on'},[mockWeek]:{study:25,social:'on'}},checks:{[mockToday]:{mood:5,energy:4,sleep:7}}};
+const coachState={private:false,journal:'NEVER_SHARE_NOTEPAD',cards:[{name:'NEVER_SHARE_CARD'}],logs:[{note:'NEVER_SHARE_NOTE'},{module:'Career Path',date:mockToday,name:'Update resume',value:1}],prefs:{studyTarget:300},goals:[{name:'Target role application',target:'2027-04-02',done:false},{name:'Finished milestone',target:'2026-12-10',done:true}],focusLog:[{date:mockToday}]};
+const x={career:[true,false],careerRole:'Analyst',careerDate:'2027-04-02',careerSkill:'Data analysis',careerAction:'Complete one portfolio project',daily:{[mockToday]:{study:45,workout:'on'},[mockWeek]:{study:25,social:'on'}},checks:{[mockToday]:{mood:5,energy:4,sleep:7}}};
 const mockEvents=[{start:'18:00',end:'19:00',title:'Custom appointment',id:'custom'},{start:'19:45',end:'20:45',title:'Study'}];
 const p={confirmed:true,events:[{date:'2026-12-18',start:'18:30',end:'19:00',title:'Tomorrow appointment'}]};
-const context={s:coachState,day:()=>mockToday,monday:()=>mockWeek,shift:()=> '2026-12-24',dateAt:k=>new Date(k+'T12:00:00'),extra:()=>x,planState:()=>p,academy:()=>({done:{0:true,1:false},attempts:[{lesson:0,ok:true},{lesson:1,ok:false}],review:{1:mockToday}}),eventsAt:()=>mockEvents,rotationAt:()=> 'A',milestones:[0,1],read:()=>({week:'A',checks:{'A:habit0-3':true}}),curriculum:[{stage:'SIE',title:'Capital markets'},{stage:'SIE',title:'Economics'},{stage:'Series 7',title:'Margins'}],selectedLesson:1,escapeTime:tx.escapeTime,esc:String};
+const context={s:coachState,day:()=>mockToday,monday:()=>mockWeek,shift:()=> '2026-12-24',dateAt:k=>new Date(k+'T12:00:00'),extra:()=>x,planState:()=>p,eventsAt:()=>mockEvents,rotationAt:()=> 'A',milestones:[0,1],read:()=>({week:'A',habits:[{id:'morning',name:'Morning routine'}],checks:{'habit:A:morning:4':true}}),escapeTime:tx.escapeTime,esc:String};
 const coach=vm.runInNewContext(coachSource+';({assistantPrompt,assistantSelection})',context);
 let snapshot=coach.assistantPrompt('Focus reset',coach.assistantSelection);
-for(const item of ['LIFEOS SNAPSHOT','Custom appointment','Tomorrow appointment','Pass test exam','Finished milestone','Study: 45 min','70 min','Wake on time','Economics','1 of 2','marked watched today: 1'])assert(snapshot.includes(item),'missing coach context: '+item);
+for(const item of ['LIFEOS SNAPSHOT','Custom appointment','Tomorrow appointment','Target role application','Finished milestone','Study: 45 min','Morning routine','Analyst','Data analysis','Complete one portfolio project','Update resume','marked watched today: 1'])assert(snapshot.includes(item),'missing coach context: '+item);
 for(const item of ['NEVER_SHARE_NOTEPAD','NEVER_SHARE_CARD','NEVER_SHARE_NOTE','OPTIONAL RECOVERY'])assert(!snapshot.includes(item),'unexpected sensitive data: '+item);
 assert(coach.assistantPrompt('Plan my day',{recovery:true}).includes('Mood: 5/10'));
 assert(!coach.assistantPrompt('Weekly review',{schedule:false,goals:false,habits:false,study:false,recovery:false}).includes('LIFEOS SNAPSHOT'));
-x.daily[mockToday].study=60; coachState.goals[0].done=true; mockEvents.push({start:'20:00',end:'21:00',title:'Just added'});
-snapshot=coach.assistantPrompt('Weekly review',coach.assistantSelection);assert(snapshot.includes('Study: 60 min'));assert(snapshot.includes('85 min'));assert(snapshot.includes('Completed: 2 of 2'));assert(snapshot.includes('Just added'));
+x.daily[mockToday].study=60; x.careerAction='Submit one application'; coachState.goals[0].done=true; mockEvents.push({start:'20:00',end:'21:00',title:'Just added'});
+snapshot=coach.assistantPrompt('Weekly review',coach.assistantSelection);assert(snapshot.includes('Study: 60 min'));assert(snapshot.includes('Submit one application'));assert(snapshot.includes('Completed: 2 of 2'));assert(snapshot.includes('Just added'));
 coachState.private=true;assert(!coach.assistantPrompt('Plan my day',coach.assistantSelection).includes('LIFEOS SNAPSHOT'));
 console.log('PASS: coaching snapshot freshness, custom events, goals, habit and study progress, opt-in recovery, and private data exclusions.');
 
