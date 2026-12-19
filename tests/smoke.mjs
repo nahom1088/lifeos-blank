@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
+const root=new URL('../dist/',import.meta.url);
+const read=(f)=>fs.readFileSync(new URL(f,root),'utf8');
+const app=read('app.js'),shell=read('index.html'),finance=read('finance.html'),routine=read('routine.html');
+new vm.Script(app);new vm.Script(finance.split('<script>')[1].split('</script>')[0]);new vm.Script(routine.split('<script>')[1].split('</script>')[0]);
+for(const f of ['app.js','harmony.css','finance.html','routine.html'])assert(fs.existsSync(new URL(f,root)));
+for(const v of ['harmonyPlus.reset','Owner-only HTML profile'])for(const [file,src] of [['app',app],['finance',finance],['routine',routine],['shell',shell]])assert(!src.includes(v),file+' contains an owner-profile marker');
+const between=(str,a,b)=>str.slice(str.indexOf(a),str.indexOf(b,str.indexOf(a)+a.length));
+const lib=between(app,'function addMinutes(t,n)','function sieCountdown()')+between(app,'function validDate(d)','let toastTimer')+between(app,'function videoId(value)','function focusRecommendation()')+between(finance,'function parse(text)','$(\'bankLabels\').innerHTML');
+const tx=vm.runInNewContext(lib+';({addMinutes,escapeTime,validDate,validTime,videoId,parse})',{URL,esc:String});
+assert.equal(tx.escapeTime('00:00'),'12:00 AM');assert.equal(tx.escapeTime('12:00'),'12:00 PM');assert.equal(tx.escapeTime('23:59'),'11:59 PM');assert.equal(tx.addMinutes('17:30',15),'17:45');
+assert.equal(tx.validDate('2027-02-28'),true);assert.equal(tx.validDate('2027-02-30'),false);assert.equal(tx.validDate('2028-02-29'),true);assert.equal(tx.validTime('24:00'),false);
+const vid='dQw4w9WgXcQ';assert.equal(tx.videoId('https://www.youtube.com/shorts/'+vid),vid);assert.equal(tx.videoId('https://youtu.be/'+vid),vid);assert.equal(tx.videoId('https://www.youtube.com/watch?v='+vid),vid);assert.equal(tx.videoId('https://evil.example/watch?v='+vid),null);
+assert.equal(JSON.stringify(tx.parse('Date,Description,Amount\r\n2027-01-01,"one, two","$12.00"\r\n')),'[["Date","Description","Amount"],["2027-01-01","one, two","$12.00"]]');
+console.log('PASS: JavaScript syntax, required assets, private seed audit, date/time, video URL and quoted CSV parsing.');
+
+// Test the coach snapshot with synthetic data. No live user records are accessed.
+const coachSource=between(app,'const assistantModes=','function dashboardPanel(');
+const mockToday='2026-12-17', mockWeek='2026-12-14';
+const coachState={private:false,journal:'NEVER_SHARE_NOTEPAD',cards:[{name:'NEVER_SHARE_CARD'}],logs:[{note:'NEVER_SHARE_NOTE'}],prefs:{studyTarget:300},goals:[{name:'Pass test exam',target:'2027-04-02',done:false},{name:'Finished milestone',target:'2026-12-10',done:true}],focusLog:[{date:mockToday}],selectedLesson:1};
+const x={career:[true,false],daily:{[mockToday]:{study:45,workout:'on'},[mockWeek]:{study:25,social:'on'}},checks:{[mockToday]:{mood:5,energy:4,sleep:7}}};
+const mockEvents=[{start:'18:00',end:'19:00',title:'Custom appointment',id:'custom'},{start:'19:45',end:'20:45',title:'Study'}];
+const p={confirmed:true,events:[{date:'2026-12-18',start:'18:30',end:'19:00',title:'Tomorrow appointment'}]};
+const context={s:coachState,day:()=>mockToday,monday:()=>mockWeek,shift:()=> '2026-12-24',dateAt:k=>new Date(k+'T12:00:00'),extra:()=>x,planState:()=>p,academy:()=>({done:{0:true,1:false},attempts:[{lesson:0,ok:true},{lesson:1,ok:false}],review:{1:mockToday}}),eventsAt:()=>mockEvents,rotationAt:()=> 'A',milestones:[0,1],read:()=>({week:'A',checks:{'A:habit0-3':true}}),curriculum:[{stage:'SIE',title:'Capital markets'},{stage:'SIE',title:'Economics'},{stage:'Series 7',title:'Margins'}],selectedLesson:1,escapeTime:tx.escapeTime,esc:String};
+const coach=vm.runInNewContext(coachSource+';({assistantPrompt,assistantSelection})',context);
+let snapshot=coach.assistantPrompt('Focus reset',coach.assistantSelection);
+for(const item of ['LIFEOS SNAPSHOT','Custom appointment','Tomorrow appointment','Pass test exam','Finished milestone','Study: 45 min','70 min','Wake on time','Economics','1 of 2','marked watched today: 1'])assert(snapshot.includes(item),'missing coach context: '+item);
+for(const item of ['NEVER_SHARE_NOTEPAD','NEVER_SHARE_CARD','NEVER_SHARE_NOTE','OPTIONAL RECOVERY'])assert(!snapshot.includes(item),'unexpected sensitive data: '+item);
+assert(coach.assistantPrompt('Plan my day',{recovery:true}).includes('Mood: 5/10'));
+assert(!coach.assistantPrompt('Weekly review',{schedule:false,goals:false,habits:false,study:false,recovery:false}).includes('LIFEOS SNAPSHOT'));
+x.daily[mockToday].study=60; coachState.goals[0].done=true; mockEvents.push({start:'20:00',end:'21:00',title:'Just added'});
+snapshot=coach.assistantPrompt('Weekly review',coach.assistantSelection);assert(snapshot.includes('Study: 60 min'));assert(snapshot.includes('85 min'));assert(snapshot.includes('Completed: 2 of 2'));assert(snapshot.includes('Just added'));
+coachState.private=true;assert(!coach.assistantPrompt('Plan my day',coach.assistantSelection).includes('LIFEOS SNAPSHOT'));
+console.log('PASS: coaching snapshot freshness, custom events, goals, habit and study progress, opt-in recovery, and private data exclusions.');
+
+const pickupLib=between(app,'function groceryItems(','function nutritionPanel(');
+const ingredients=Array.from({length:12},(_,i)=>'item'+String(i).padStart(2,'0'));
+const sampleMeals={MonBreakfast:0,MonLunch:1,TueDinner:1,unknown:0,WedBreakfast:''};
+const grocery=vm.runInNewContext(pickupLib+';({groceryItems,pickupBatches,pickupPrompt})',{recipes:[['Breakfast','',ingredients.slice(0,6).join('|')],['Lunch','',ingredients.slice(4).join('|')]],extra:()=>({meals:sampleMeals,pantry:'ITEM00',grocery:80})});
+const shoppingItems=grocery.groceryItems();assert.equal(shoppingItems.length,11);assert(!shoppingItems.some(x=>x.name==='item00'));assert.equal(shoppingItems.find(x=>x.name==='item04').meals,3);assert.equal(shoppingItems.find(x=>x.name==='item06').meals,2);
+assert.equal(grocery.pickupBatches(shoppingItems).length,2);assert.equal(grocery.pickupBatches(shoppingItems)[0].length,10);assert.equal(grocery.pickupBatches(shoppingItems)[1].length,1);
+const shopPrompt=grocery.pickupPrompt(shoppingItems,0,80,2);assert(shopPrompt.startsWith('@Safeway'));assert(shopPrompt.includes('batch 1 of 2'));assert(shopPrompt.includes('$80.00'));assert(shopPrompt.includes('6 estimated recipe serving uses'));assert(shopPrompt.includes('Do not check out'));assert(!shopPrompt.includes('item00'));assert(!shopPrompt.includes('item11'));
+assert(grocery.pickupPrompt(shoppingItems,1,0,1).includes('item11'));assert(!grocery.pickupPrompt(shoppingItems,1,0,1).includes('$80'));assert.equal(grocery.pickupPrompt([],0),'');
+console.log('PASS: Safeway handoff uses selected meals, excludes pantry items, combines ingredients, respects 10-item batches, and prohibits automatic checkout.');
